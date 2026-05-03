@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Malik — Phase 1</title>
+
+<!-- PWA -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MALIK">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0c0c0f">
+<meta name="description" content="Malik Phase 1 — Workout Program">
+
+<!-- PWA Icons (inline SVG as data URI) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='120' fill='%230c0c0f'/%3E%3Ctext x='50%25' y='54%25' font-family='Arial Black,sans-serif' font-size='260' font-weight='900' fill='%23c8ff00' text-anchor='middle' dominant-baseline='middle'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='120' fill='%230c0c0f'/%3E%3Ctext x='50%25' y='54%25' font-family='Arial Black,sans-serif' font-size='260' font-weight='900' fill='%23c8ff00' text-anchor='middle' dominant-baseline='middle'%3EM%3C/text%3E%3C/svg%3E">
+
+<!-- PWA Manifest inline -->
+<link rel="manifest" href="data:application/json,%7B%22name%22%3A%22MALIK%20%E2%80%94%20Phase%201%22%2C%22short_name%22%3A%22MALIK%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230c0c0f%22%2C%22theme_color%22%3A%22%230c0c0f%22%2C%22orientation%22%3A%22portrait%22%7D">
+
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0c0f;
+  --surface: #16161a;
+  --card: #1e1e24;
+  --border: #2a2a35;
+  --accent: #c8ff00;
+  --accent-dim: rgba(200,255,0,0.10);
+  --blue: #4a9eff;
+  --blue-dim: rgba(74,158,255,0.10);
+  --orange: #ff8c42;
+  --orange-dim: rgba(255,140,66,0.10);
+  --red: #ff4455;
+  --red-dim: rgba(255,68,85,0.10);
+  --purple: #b46fff;
+  --purple-dim: rgba(180,111,255,0.10);
+  --green: #00d68f;
+  --green-dim: rgba(0,214,143,0.10);
+  --muted: #55556a;
+  --text: #ebebf0;
+  --text-soft: #9898b0;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { background:var(--bg); color:var(--text); font-family:'Tajawal',sans-serif; min-height:100vh; overflow-x:hidden; font-size:15px; }
+
+/* HEADER */
+.app-header { background:var(--surface); border-bottom:1px solid var(--border); padding:18px 20px 14px; position:sticky; top:0; z-index:200; }
+.header-row { display:flex; align-items:center; justify-content:space-between; }
+.client-name { font-family:'Bebas Neue',sans-serif; font-size:30px; letter-spacing:3px; color:var(--accent); line-height:1; }
+.phase-tag { background:var(--accent-dim); border:1px solid var(--accent); color:var(--accent); font-size:10px; font-weight:900; padding:4px 10px; border-radius:20px; letter-spacing:1.5px; }
+.header-sub { color:var(--muted); font-size:11px; font-weight:500; margin-top:3px; }
+
+/* BOTTOM TABS */
+.bottom-tabs { position:fixed; bottom:0; left:0; right:0; background:var(--surface); border-top:1px solid var(--border); display:flex; z-index:200; padding-bottom:env(safe-area-inset-bottom); }
+.tab-btn { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:10px 4px 8px; border:none; background:transparent; cursor:pointer; color:var(--muted); font-family:'Tajawal',sans-serif; font-size:10px; font-weight:700; transition:color 0.2s; }
+.tab-btn .ti { font-size:20px; line-height:1; }
+.tab-btn.active { color:var(--accent); }
+
+/* SCREENS */
+.screen { display:none; padding-bottom:80px; }
+.screen.active { display:block; }
+
+/* WEEK TABS */
+.week-row { display:flex; gap:8px; padding:14px 16px 10px; }
+.week-btn { flex:1; padding:9px; border-radius:10px; border:1px solid var(--border); background:transparent; color:var(--muted); font-family:'Tajawal',sans-serif; font-size:13px; font-weight:700; cursor:pointer; transition:all 0.2s; }
+.week-btn.active { background:var(--accent); border-color:var(--accent); color:#000; }
+
+/* DAY PILLS */
+.day-scroll { display:flex; gap:8px; padding:4px 16px 14px; overflow-x:auto; scrollbar-width:none; }
+.day-scroll::-webkit-scrollbar { display:none; }
+.day-pill { flex-shrink:0; padding:7px 14px; border-radius:30px; border:1px solid var(--border); background:var(--surface); color:var(--text-soft); font-family:'Tajawal',sans-serif; font-size:12px; font-weight:700; cursor:pointer; transition:all 0.2s; white-space:nowrap; }
+.day-pill.active { background:var(--accent); border-color:var(--accent); color:#000; }
+.day-pill.is-walk.active { background:var(--blue-dim); border-color:var(--blue); color:var(--blue); }
+.day-pill.is-rest { color:var(--muted); border-color:#252530; }
+.day-pill.is-rest.active { background:#252530; border-color:#3a3a50; color:var(--text-soft); }
+
+/* PROGRESS */
+.prog-wrap { padding:0 16px 12px; }
+.prog-label { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); font-weight:700; margin-bottom:5px; }
+.prog-bar { height:3px; background:var(--border); border-radius:2px; overflow:hidden; }
+.prog-fill { height:100%; background:var(--accent); border-radius:2px; transition:width 0.4s ease; width:0%; }
+
+/* DAY CONTENT */
+.day-content { padding:0 14px; }
+.day-view { display:none; }
+.day-view.active { display:block; }
+
+/* DAY HEADER CARD */
+.day-hcard { display:flex; align-items:center; gap:12px; padding:14px 16px; background:var(--card); border:1px solid var(--border); border-radius:16px; margin-bottom:12px; }
+.day-icon-box { width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+.push-color { background:var(--accent-dim); }
+.pull-color { background:var(--blue-dim); }
+.lower-color { background:var(--orange-dim); }
+.full-color  { background:var(--purple-dim); }
+.walk-color  { background:var(--blue-dim); }
+.day-title-en { font-family:'Bebas Neue',sans-serif; font-size:19px; letter-spacing:1px; line-height:1; }
+.day-title-ar { font-size:12px; color:var(--muted); margin-top:3px; font-weight:500; }
+
+/* SECTION TITLE */
+.sec-title { display:flex; align-items:center; gap:8px; font-size:11px; font-weight:900; letter-spacing:1.5px; color:var(--muted); margin:16px 0 10px; }
+.sec-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* SHOULDER ALERT */
+.shoulder-alert { background:var(--red-dim); border:1px solid rgba(255,68,85,0.4); border-radius:12px; padding:11px 13px; margin-bottom:12px; display:flex; gap:9px; align-items:flex-start; }
+.alert-text { font-size:12px; color:#ff9999; line-height:1.6; font-weight:500; }
+
+/* COLLAPSIBLE BLOCK (warmup/cooldown) */
+.block-card { border-radius:14px; overflow:hidden; margin-bottom:10px; }
+.block-card.warmup-style { border:1px solid var(--orange); }
+.block-card.cooldown-style { border:1px solid var(--green); }
+.block-header { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; cursor:pointer; }
+.block-card.warmup-style .block-header { background:var(--orange-dim); }
+.block-card.cooldown-style .block-header { background:var(--green-dim); }
+.block-left { display:flex; align-items:center; gap:10px; }
+.block-emoji { font-size:20px; }
+.block-title { font-weight:800; font-size:14px; }
+.block-card.warmup-style .block-title { color:var(--orange); }
+.block-card.cooldown-style .block-title { color:var(--green); }
+.block-sub { font-size:11px; color:var(--text-soft); margin-top:2px; }
+.block-arrow { font-size:13px; transition:transform 0.2s; }
+.block-card.warmup-style .block-arrow { color:var(--orange); }
+.block-card.cooldown-style .block-arrow { color:var(--green); }
+.block-card.open .block-arrow { transform:rotate(180deg); }
+.block-body { display:none; padding:14px; border-top:1px solid var(--border); }
+.block-card.open .block-body { display:block; }
+
+/* STEPS */
+.step { display:flex; gap:12px; align-items:flex-start; margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--border); }
+.step:last-child { margin-bottom:0; padding-bottom:0; border-bottom:none; }
+.step-num { width:26px; height:26px; border-radius:8px; font-weight:900; font-size:13px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.warmup-style .step-num { background:var(--orange-dim); border:1px solid var(--orange); color:var(--orange); }
+.cooldown-style .step-num { background:var(--green-dim); border:1px solid var(--green); color:var(--green); }
+.step-text { font-size:13px; line-height:1.7; color:var(--text-soft); }
+.step-text strong { color:var(--text); font-weight:700; }
+.step-dur { font-size:11px; font-weight:700; margin-top:3px; }
+.warmup-style .step-dur { color:var(--orange); }
+.cooldown-style .step-dur { color:var(--green); }
+
+/* EXERCISE CARD */
+.ex-card { background:var(--card); border:1px solid var(--border); border-radius:14px; margin-bottom:8px; overflow:hidden; transition:border-color 0.2s; }
+.ex-card.open { border-color:var(--accent); }
+.ex-main { display:flex; align-items:center; padding:13px 14px; cursor:pointer; gap:11px; }
+.ex-num { font-family:'Bebas Neue',sans-serif; font-size:18px; color:var(--accent); width:22px; flex-shrink:0; text-align:center; }
+.ex-info { flex:1; min-width:0; }
+.ex-name { font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:0.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ex-tags { display:flex; gap:6px; margin-top:4px; flex-wrap:wrap; }
+.tag { font-size:11px; font-weight:800; padding:2px 8px; border-radius:6px; background:var(--accent-dim); color:var(--accent); }
+.tag.rest { background:rgba(100,100,120,0.12); color:var(--muted); }
+.ex-arrow { color:var(--muted); font-size:13px; transition:transform 0.2s; flex-shrink:0; }
+.ex-card.open .ex-arrow { transform:rotate(180deg); color:var(--accent); }
+.ex-detail { display:none; padding:0 14px 14px; border-top:1px solid var(--border); }
+.ex-card.open .ex-detail { display:block; }
+.yt-link { display:inline-flex; align-items:center; gap:7px; background:#ff0000; color:#fff; text-decoration:none; padding:9px 14px; border-radius:10px; font-family:'Tajawal',sans-serif; font-size:13px; font-weight:700; margin-top:12px; }
+.ex-note { font-size:12px; color:var(--text-soft); line-height:1.8; margin-top:10px; padding:10px 12px; background:rgba(255,255,255,0.02); border-radius:8px; border-right:3px solid var(--accent); }
+.ex-note.warn { border-color:var(--red); color:#ff9999; }
+.ex-note.note-blue { border-color:var(--blue); color:#99ccff; }
+.ex-note.note-purple { border-color:var(--purple); color:#cc99ff; }
+
+/* SET TRACKER */
+.sets-track { margin-top:12px; }
+.sets-label { font-size:10px; color:var(--muted); font-weight:900; letter-spacing:1px; margin-bottom:7px; }
+.sets-row { display:flex; gap:7px; flex-wrap:wrap; }
+.set-btn { width:40px; height:40px; border-radius:10px; border:2px solid var(--border); background:transparent; color:var(--muted); font-family:'Tajawal',sans-serif; font-size:12px; font-weight:800; cursor:pointer; transition:all 0.15s; display:flex; align-items:center; justify-content:center; }
+.set-btn.done { background:var(--accent); border-color:var(--accent); color:#000; }
+
+/* REST/WALK */
+.rest-card { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:30px 20px; text-align:center; margin-bottom:12px; }
+.rest-emoji-big { font-size:52px; margin-bottom:14px; }
+.rest-title-big { font-family:'Bebas Neue',sans-serif; font-size:26px; letter-spacing:2px; margin-bottom:10px; }
+.rest-desc { font-size:13px; color:var(--text-soft); line-height:1.8; }
+.walk-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:18px; }
+.wstat { background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px; text-align:center; }
+.wstat-val { font-family:'Bebas Neue',sans-serif; font-size:22px; color:var(--blue); line-height:1; }
+.wstat-lbl { font-size:11px; color:var(--muted); margin-top:3px; }
+
+/* DAY NAV BUTTONS */
+.day-nav-btns { position:fixed; bottom:58px; left:0; right:0; display:flex; gap:8px; padding:8px 14px; background:var(--bg); border-top:1px solid var(--border); z-index:100; }
+.dnav-btn { flex:1; padding:10px; border-radius:10px; border:1px solid var(--border); background:transparent; color:var(--muted); font-family:'Tajawal',sans-serif; font-size:13px; font-weight:700; cursor:pointer; }
+.dnav-btn.primary { background:var(--accent); border-color:var(--accent); color:#000; flex:2; }
+
+/* LIFESTYLE */
+.ls-section { padding:0 14px; }
+.ls-card { background:var(--card); border:1px solid var(--border); border-radius:16px; overflow:hidden; margin-bottom:10px; }
+.ls-header { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; cursor:pointer; }
+.ls-left { display:flex; align-items:center; gap:10px; }
+.ls-icon { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.ls-title { font-weight:800; font-size:15px; }
+.ls-sub { font-size:11px; color:var(--muted); margin-top:2px; }
+.ls-arrow { color:var(--muted); font-size:13px; transition:transform 0.2s; }
+.ls-card.open .ls-arrow { transform:rotate(180deg); }
+.ls-body { display:none; padding:0 16px 16px; border-top:1px solid var(--border); }
+.ls-card.open .ls-body { display:block; }
+.ls-item { display:flex; gap:11px; align-items:flex-start; padding:11px 0; border-bottom:1px solid var(--border); }
+.ls-item:last-child { border-bottom:none; }
+.ls-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:6px; }
+.ls-item-text { font-size:13px; color:var(--text-soft); line-height:1.7; }
+.ls-item-text strong { color:var(--text); font-weight:700; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-row">
+    <div class="client-name">MALIK</div>
+    <div class="phase-tag">PHASE 1</div>
+  </div>
+  <div class="header-sub">الأسبوعان الأول والثاني — Foundation & Joint Prep</div>
+</div>
+
+<!-- ═══════════ WORKOUT SCREEN ═══════════ -->
+<div class="screen active" id="screen-workout">
+  <div class="week-row">
+    <button class="week-btn active" onclick="switchWeek(1,this)">الأسبوع الأول</button>
+    <button class="week-btn" onclick="switchWeek(2,this)">الأسبوع الثاني</button>
+  </div>
+  <div class="day-scroll">
+    <button class="day-pill active" onclick="switchDay('mon',this)">الاثنين 💪</button>
+    <button class="day-pill" onclick="switchDay('tue',this)">الثلاثاء 🔙</button>
+    <button class="day-pill" onclick="switchDay('wed',this)">الأربعاء 🦵</button>
+    <button class="day-pill" onclick="switchDay('thu',this)">الخميس ⚡</button>
+    <button class="day-pill is-walk" onclick="switchDay('fri',this)">الجمعة 🚶</button>
+    <button class="day-pill is-rest" onclick="switchDay('sat',this)">السبت 😴</button>
+    <button class="day-pill is-rest" onclick="switchDay('sun',this)">الأحد 😴</button>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-label"><span>تقدم اليوم</span><span id="prog-pct">0%</span></div>
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+  </div>
+
+  <div class="day-content">
+
+    <!-- ══ MONDAY ══ -->
+    <div class="day-view active" id="day-mon">
+      <div class="day-hcard">
+        <div class="day-icon-box push-color">💪</div>
+        <div><div class="day-title-en">UPPER PUSH</div><div class="day-title-ar">صدر + ترايسبس — الاثنين</div></div>
+      </div>
+      <div class="shoulder-alert">
+        <span style="font-size:15px;flex-shrink:0;">⚠️</span>
+        <div class="alert-text">الكتف الأيسر محمي — لا overhead pressing — أي ألم نوقف فوراً</div>
+      </div>
+
+      <div class="sec-title">🔥 Warm-Up — التحمية</div>
+      <div class="block-card warmup-style" onclick="toggleBlock(this)">
+        <div class="block-header">
+          <div class="block-left"><span class="block-emoji">🔥</span>
+            <div><div class="block-title">تحمية قبل التدريب</div><div class="block-sub">8 دقائق — إلزامية — لا تتخطاها</div></div>
+          </div><div class="block-arrow">▼</div>
+        </div>
+        <div class="block-body">
+          <div class="step"><div class="step-num">1</div><div class="step-text"><strong>مشي على التريدميل</strong><br>وتيرة هادئة جداً — حرك كتفيك وانت تمشي<div class="step-dur">⏱ 5 دقائق</div></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-text"><strong>Arm Circles — دوائر الذراعين</strong><br>دور ذراعيك للأمام 10 مرات ثم للخلف 10 مرات — ببطء وبشكل كامل<div class="step-dur">⏱ 1 دقيقة</div></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Chest Opener — فتح الصدر</strong><br>افتح يديك للجانبين وعقد لوحي كتفيك للخلف — 15 مرة<br><span style="color:var(--red);font-size:11px;">⚠️ خفيف جداً — الكتف الأيسر تحت المراقبة</span><div class="step-dur">⏱ 1 دقيقة</div></div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-text"><strong>Push-Up معدّل (على الركبة)</strong><br>10 مرات بطيئة — لتنشيط الصدر والترايسبس قبل الأثقال<div class="step-dur">⏱ 1 دقيقة</div></div></div>
+        </div>
+      </div>
+
+      <div class="sec-title">💪 التمارين</div>
+
+      <div class="ex-card" onclick="toggleEx(this)">
+        <div class="ex-main"><div class="ex-num">1</div><div class="ex-info"><div class="ex-name">Incline Dumbbell Press</div><div class="ex-tags"><span class="tag">3 × 10</span><span class="tag rest">راحة 90 ث</span></div></div><div class="ex-arrow">▼</div></div>
+        <div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=8iPEnn-ltC8" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note">الأولوية الأولى — يبني الصدر العلوي الذي يعطي المظهر الجمالي المطلوب. ركز على الإحساس بالعضلة وليس الوزن.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button><button class="set-btn" onclick="ts(event,this)">3</button></div></div></div>
+      </div>
+      <div class="ex-card" onclick="toggleEx(this)">
+        <div class="ex-main"><div class="ex-num">2</div><div class="ex-info"><div class="ex-name">Flat Dumbbell Press</div><div class="ex-tags"><span class="tag">3 × 12</span><span class="tag rest">راحة 90 ث</span></div></div><div class="ex-arrow">▼</div></div>
+        <div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=VmB1G1K7v94" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note">اضغط الدمبل نحو بعض أثناء الرفع — هذا يضاعف الإحساس بعضلة الصدر.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button><button class="set-btn" onclick="ts(event,this)">3</button></div></div></div>
+      </div>
+      <div class="ex-card" onclick="toggleEx(this)">
+        <div class="ex-main"><div class="ex-num">3</div><div class="ex-info"><div class="ex-name">Cable Chest Fly (low to high)</div><div class="ex-tags"><span class="tag">3 × 15</span><span class="tag rest">راحة 60 ث</span></div></div><div class="ex-arrow">▼</div></div>
+        <div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=Iwe6AmxVf7o" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note">حركة بطيئة في الإرجاع — لا تترك الكابل يشد وحده. أنت المتحكم دائماً.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button><button class="set-btn" onclick="ts(event,this)">3</button></div></div></div>
+      </div>
+      <div class="ex-card" onclick="toggleEx(this)">
+        <div class="ex-main"><div class="ex-num">4</div><div class="ex-info"><div class="ex-name">Triceps Pushdown (rope)</div><div class="ex-tags"><span class="tag">3 × 15</span><span class="tag rest">راحة 60 ث</span></div></div><div class="ex-arrow">▼</div></div>
+        <div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=vB5OHsJ3EME" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note">افتح الحبل في الأسفل — المرفق ثابت بجانب الجسم طوال الوقت.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button><button class="set-btn" onclick="ts(event,this)">3</button></div></div></div>
+      </div>
+      <div class="ex-card" onclick="toggleEx(this)">
+        <div class="ex-main"><div class="ex-num">5</div><div class="ex-info"><div class="ex-name">Lateral Raise</div><div class="ex-tags"><span class="tag">2 × 15</span><span class="tag rest">راحة 60 ث</span></div></div><div class="ex-arrow">▼</div></div>
+        <div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=3VcKaXpzqRo" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note warn">⚠️ وزن خفيف جداً — اليد اليسرى تحت المراقبة. أي ألم في الكتف نوقف فوراً ولا نكمل.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button></div></div></div>
+      </div>
+
+      <div class="sec-title">🧘 Cool-Down — الإطالة</div>
+      <div class="block-card cooldown-style" onclick="toggleBlock(this)">
+        <div class="block-header">
+          <div class="block-left"><span class="block-emoji">🧘</span>
+            <div><div class="block-title">إطالة بعد التدريب</div><div class="block-sub">5 دقائق — تقلل ألم الغد</div></div>
+          </div><div class="block-arrow">▼</div>
+        </div>
+        <div class="block-body">
+          <div class="step"><div class="step-num">1</div><div class="step-text"><strong>Chest Stretch على الحائط</strong><br>ضع يدك على الحائط وادر جسمك للخلف — احس بالشد في الصدر<div class="step-dur">⏱ 30 ثانية لكل جهة</div></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-text"><strong>Tricep Stretch</strong><br>ارفع يدك فوق رأسك واثني المرفق — اضغط عليه برفق بيدك الثانية<br><span style="color:var(--red);font-size:11px;">⚠️ اليد اليسرى — برفق شديد</span><div class="step-dur">⏱ 20 ثانية لكل جهة</div></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Cross-Body Shoulder Stretch</strong><br>شد يدك أمام صدرك بيدك الثانية — الكتف يمتد<div class="step-dur">⏱ 20 ثانية لكل جهة</div></div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-text"><strong>تنفس عميق</strong><br>شهيق 4 ثوانٍ — زفير 6 ثوانٍ — 5 مرات. الجسم يخرج من وضع التدريب<div class="step-dur">⏱ 1 دقيقة</div></div></div>
+        </div>
+      </div>
+    </div><!-- /mon -->
+
+    <!-- ══ TUESDAY ══ -->
+    <div class="day-view" id="day-tue">
+      <div class="day-hcard">
+        <div class="day-icon-box pull-color">🔙</div>
+        <div><div class="day-title-en">UPPER PULL</div><div class="day-title-ar">ظهر + بايسبس — الثلاثاء</div></div>
+      </div>
+
+      <div class="block-card warmup-style" onclick="toggleBlock(this)">
+        <div class="block-header"><div class="block-left"><span class="block-emoji">🔥</span><div><div class="block-title">تحمية قبل التدريب</div><div class="block-sub">8 دقائق — إلزامية</div></div></div><div class="block-arrow">▼</div></div>
+        <div class="block-body">
+          <div class="step"><div class="step-num">1</div><div class="step-text"><strong>مشي على التريدميل</strong><br>وتيرة هادئة — حرك ذراعيك وانت تمشي<div class="step-dur">⏱ 5 دقائق</div></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-text"><strong>Cat-Cow Stretch</strong><br>على ركبتيك — ارفع ظهرك للأعلى مثل القطة ثم للأسفل — 10 مرات. يحضّر الظهر للسحب<div class="step-dur">⏱ 1 دقيقة</div></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Face Pull بوزن صفر</strong><br>الكابل بدون وزن — 15 مرة — فقط لتنشيط عضلات الكتف الخلفية<div class="step-dur">⏱ 1 دقيقة</div></div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-text"><strong>Scapular Activation — تنشيط لوح الكتف</strong><br>علّق على البار — بدون ثني المرفق — فقط ارفع كتفيك للأسفل وعقد — 10 مرات<div class="step-dur">⏱ 1 دقيقة</div></div></div>
+        </div>
+      </div>
+
+      <div class="sec-title">💪 التمارين</div>
+      <div class="ex-card" onclick="toggleEx(this)"><div class="ex-main"><div class="ex-num">1</div><div class="ex-info"><div class="ex-name">Lat Pulldown (wide grip)</div><div class="ex-tags"><span class="tag">3 × 12</span><span class="tag rest">راحة 90 ث</span></div></div><div class="ex-arrow">▼</div></div><div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=CAwf7n6Luuc" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note">تخيل أنك تكسر الشريط بيديك — هذا يفعّل الظهر تلقائياً. الشد من الظهر وليس البايسبس.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button><button class="set-btn" onclick="ts(event,this)">3</button></div></div></div></div>
+      <div class="ex-card" onclick="toggleEx(this)"><div class="ex-main"><div class="ex-num">2</div><div class="ex-info"><div class="ex-name">Seated Cable Row</div><div class="ex-tags"><span class="tag">3 × 12</span><span class="tag rest">راحة 90 ث</span></div></div><div class="ex-arrow">▼</div></div><div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=GZbfZ033f74" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note">اسحب حتى يلمس الكابل البطن — اضغط لوحي الكتف نحو بعض في نهاية الحركة.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button><button class="set-btn" onclick="ts(event,this)">3</button></div></div></div></div>
+      <div class="ex-card" onclick="toggleEx(this)"><div class="ex-main"><div class="ex-num">3</div><div class="ex-info"><div class="ex-name">Dumbbell Single Arm Row</div><div class="ex-tags"><span class="tag">3 × 12 per side</span><span class="tag rest">راحة 90 ث</span></div></div><div class="ex-arrow">▼</div></div><div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=pYcpY20QaE8" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note">المرفق يتجه للأعلى وليس للخارج. اسحب الدمبل نحو الخاصرة.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button><button class="set-btn" onclick="ts(event,this)">3</button></div></div></div></div>
+      <div class="ex-card" onclick="toggleEx(this)"><div class="ex-main"><div class="ex-num">4</div><div class="ex-info"><div class="ex-name">Face Pull (rope)</div><div class="ex-tags"><span class="tag">3 × 15</span><span class="tag rest">راحة 60 ث</span></div></div><div class="ex-arrow">▼</div></div><div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=rep-qVOkqgk" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note note-blue">أهم تمرين للكتف الأيسر — يقوي الـ rotator cuff من الداخل. وزن خفيف جداً — التقنية هي كل شيء.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button><button class="set-btn" onclick="ts(event,this)">3</button></div></div></div></div>
+      <div class="ex-card" onclick="toggleEx(this)"><div class="ex-main"><div class="ex-num">5</div><div class="ex-info"><div class="ex-name">Dumbbell Curl</div><div class="ex-tags"><span class="tag">3 × 12</span><span class="tag rest">راحة 60 ث</span></div></div><div class="ex-arrow">▼</div></div><div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=ykJmrZ5v0Oo" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note">المرفق ثابت — لا تهز الجسم. الإرجاع بطيء وتحت التحكم.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button><button class="set-btn" onclick="ts(event,this)">3</button></div></div></div></div>
+
+      <div class="sec-title">🧘 Cool-Down — الإطالة</div>
+      <div class="block-card cooldown-style" onclick="toggleBlock(this)">
+        <div class="block-header"><div class="block-left"><span class="block-emoji">🧘</span><div><div class="block-title">إطالة بعد التدريب</div><div class="block-sub">5 دقائق</div></div></div><div class="block-arrow">▼</div></div>
+        <div class="block-body">
+          <div class="step"><div class="step-num">1</div><div class="step-text"><strong>Child's Pose</strong><br>اجلس على ركبتيك واسجد للأمام — يديك ممدودتان — احس بالشد في الظهر<div class="step-dur">⏱ 30 ثانية</div></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-text"><strong>Bicep Stretch على الحائط</strong><br>ضع يدك على الحائط وادر جسمك بعيداً — احس بالشد في البايسبس<div class="step-dur">⏱ 20 ثانية لكل جهة</div></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Lat Stretch — إطالة الظهر الجانبي</strong><br>شد يدك فوق رأسك وانحني للجانب — احس بالشد على جانب الظهر<div class="step-dur">⏱ 20 ثانية لكل جهة</div></div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-text"><strong>تنفس عميق</strong><br>شهيق 4 ثوانٍ — زفير 6 ثوانٍ — 5 مرات<div class="step-dur">⏱ 1 دقيقة</div></div></div>
+        </div>
+      </div>
+    </div><!-- /tue -->
+
+    <!-- ══ WEDNESDAY ══ -->
+    <div class="day-view" id="day-wed">
+      <div class="day-hcard">
+        <div class="day-icon-box lower-color">🦵</div>
+        <div><div class="day-title-en">LOWER BODY + CORE</div><div class="day-title-ar">أرجل + كور — الأربعاء</div></div>
+      </div>
+
+      <div class="block-card warmup-style" onclick="toggleBlock(this)">
+        <div class="block-header"><div class="block-left"><span class="block-emoji">🔥</span><div><div class="block-title">تحمية قبل التدريب</div><div class="block-sub">8 دقائق — إلزامية</div></div></div><div class="block-arrow">▼</div></div>
+        <div class="block-body">
+          <div class="step"><div class="step-num">1</div><div class="step-text"><strong>مشي على التريدميل</strong><br>وتيرة هادئة — ارفع ركبيك قليلاً لتنشيط الأرجل<div class="step-dur">⏱ 5 دقائق</div></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-text"><strong>Hip Circles — دوائر الورك</strong><br>قف وضع يديك على خصرك — دور وركيك 10 مرات لكل اتجاه ببطء<div class="step-dur">⏱ 1 دقيقة</div></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Bodyweight Squat بدون وزن</strong><br>15 مرة ببطء شديد — فقط لتعليم الجسم الحركة الصحيحة<div class="step-dur">⏱ 1 دقيقة</div></div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-text"><strong>Glute Bridge بدون وزن</strong><br>15 مرة — لتنشيط المؤخرة قبل التدريب<div class="step-dur">⏱ 1 دقيقة</div></div></div>
+        </div>
+      </div>
+
+      <div class="sec-title">💪 التمارين</div>
+      <div class="ex-card" onclick="toggleEx(this)"><div class="ex-main"><div class="ex-num">1</div><div class="ex-info"><div class="ex-name">Goblet Squat</div><div class="ex-tags"><span class="tag">3 × 12</span><span class="tag rest">راحة 90 ث</span></div></div><div class="ex-arrow">▼</div></div><div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=MxsFDhcyFyE" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note">الركبة تتجه نحو إصبع القدم الصغير — لا تقع للداخل. الظهر مستقيم طوال الوقت.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button><button class="set-btn" onclick="ts(event,this)">3</button></div></div></div></div>
+      <div class="ex-card" onclick="toggleEx(this)"><div class="ex-main"><div class="ex-num">2</div><div class="ex-info"><div class="ex-name">Romanian Deadlift (dumbbell)</div><div class="ex-tags"><span class="tag">3 × 12</span><span class="tag rest">راحة 90 ث</span></div></div><div class="ex-arrow">▼</div></div><div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=hCDzSR6bW10" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note">وزن خفيف — التعلم أهم من الوزن. الظهر مستقيم — الحركة من الوركين وليس الظهر.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button><button class="set-btn" onclick="ts(event,this)">3</button></div></div></div></div>
+      <div class="ex-card" onclick="toggleEx(this)"><div class="ex-main"><div class="ex-num">3</div><div class="ex-info"><div class="ex-name">Leg Press</div><div class="ex-tags"><span class="tag">3 × 15</span><span class="tag rest">راحة 90 ث</span></div></div><div class="ex-arrow">▼</div></div><div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=IZxyjW7MPJQ" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note">الأرداف لا ترتفع عن المقعد. الركبة لا تتجاوز القدم. لا تنزل عميق جداً في البداية.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button><button class="set-btn" onclick="ts(event,this)">3</button></div></div></div></div>
+      <div class="ex-card" onclick="toggleEx(this)"><div class="ex-main"><div class="ex-num">4</div><div class="ex-info"><div class="ex-name">Glute Bridge</div><div class="ex-tags"><span class="tag">3 × 15</span><span class="tag rest">راحة 60 ث</span></div></div><div class="ex-arrow">▼</div></div><div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=wPM8icPu6H8" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note">اضغط المؤخرة بقوة في الأعلى — ثانية كاملة في القمة. يستهدف المؤخرة مباشرة.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button><button class="set-btn" onclick="ts(event,this)">3</button></div></div></div></div>
+      <div class="ex-card" onclick="toggleEx(this)"><div class="ex-main"><div class="ex-num">5</div><div class="ex-info"><div class="ex-name">Plank</div><div class="ex-tags"><span class="tag">3 × 30 ث</span><span class="tag rest">راحة 60 ث</span></div></div><div class="ex-arrow">▼</div></div><div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=pSHjTRCQxIw" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note">الجسم خط مستقيم من الرأس للكعب — لا ترفع الأرداف ولا تتركها تنزل.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button><button class="set-btn" onclick="ts(event,this)">3</button></div></div></div></div>
+      <div class="ex-card" onclick="toggleEx(this)"><div class="ex-main"><div class="ex-num">6</div><div class="ex-info"><div class="ex-name">Dead Bug</div><div class="ex-tags"><span class="tag">3 × 10 per side</span><span class="tag rest">راحة 60 ث</span></div></div><div class="ex-arrow">▼</div></div><div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=4XLEnwUr1d8" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note">الظهر السفلي ملاصق للأرض طوال التمرين — حركة بطيئة ومتحكم بها.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button><button class="set-btn" onclick="ts(event,this)">3</button></div></div></div></div>
+
+      <div class="sec-title">🧘 Cool-Down — الإطالة</div>
+      <div class="block-card cooldown-style" onclick="toggleBlock(this)">
+        <div class="block-header"><div class="block-left"><span class="block-emoji">🧘</span><div><div class="block-title">إطالة بعد التدريب</div><div class="block-sub">5 دقائق — تقلل ألم الأرجل الغد</div></div></div><div class="block-arrow">▼</div></div>
+        <div class="block-body">
+          <div class="step"><div class="step-num">1</div><div class="step-text"><strong>Figure 4 Stretch — للمؤخرة</strong><br>استلقِ على ظهرك — ضع كاحل رجل فوق ركبة الثانية — اشد الساق نحوك<div class="step-dur">⏱ 30 ثانية لكل جهة</div></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-text"><strong>Standing Quad Stretch</strong><br>قف على رجل واشد القدم الثانية نحو مؤخرتك — الركبة للأسفل<div class="step-dur">⏱ 20 ثانية لكل جهة</div></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Seated Hamstring Stretch</strong><br>اجلس على الأرض ومد رجليك — انحنِ للأمام برفق<div class="step-dur">⏱ 30 ثانية</div></div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-text"><strong>تنفس عميق</strong><br>شهيق 4 ثوانٍ — زفير 6 ثوانٍ — 5 مرات<div class="step-dur">⏱ 1 دقيقة</div></div></div>
+        </div>
+      </div>
+    </div><!-- /wed -->
+
+    <!-- ══ THURSDAY ══ -->
+    <div class="day-view" id="day-thu">
+      <div class="day-hcard">
+        <div class="day-icon-box full-color">⚡</div>
+        <div><div class="day-title-en">FULL BODY FUNCTIONAL</div><div class="day-title-ar">جسم كامل وظيفي — الخميس</div></div>
+      </div>
+
+      <div class="block-card warmup-style" onclick="toggleBlock(this)">
+        <div class="block-header"><div class="block-left"><span class="block-emoji">🔥</span><div><div class="block-title">تحمية قبل التدريب</div><div class="block-sub">8 دقائق — إلزامية</div></div></div><div class="block-arrow">▼</div></div>
+        <div class="block-body">
+          <div class="step"><div class="step-num">1</div><div class="step-text"><strong>مشي على التريدميل</strong><br>وتيرة هادئة — الجسم كامل يستيقظ<div class="step-dur">⏱ 5 دقائق</div></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-text"><strong>Arm Circles + Hip Circles</strong><br>دور ذراعيك ووركيك — 10 مرات لكل اتجاه. يحضّر الجسم كاملاً<div class="step-dur">⏱ 1 دقيقة</div></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Bodyweight Squat + Push-Up معدّل</strong><br>10 سكوات + 8 push-up على الركبة — جلسة تنشيط كاملة للجسم<div class="step-dur">⏱ 2 دقيقة</div></div></div>
+        </div>
+      </div>
+
+      <div class="sec-title">💪 التمارين</div>
+      <div class="ex-card" onclick="toggleEx(this)"><div class="ex-main"><div class="ex-num">1</div><div class="ex-info"><div class="ex-name">Dumbbell Romanian Deadlift</div><div class="ex-tags"><span class="tag">3 × 10</span><span class="tag rest">راحة 90 ث</span></div></div><div class="ex-arrow">▼</div></div><div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=hCDzSR6bW10" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note">نفس يوم الأربعاء — ترسيخ التقنية. هذه الحركة تحميه في المستودع مباشرة.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button><button class="set-btn" onclick="ts(event,this)">3</button></div></div></div></div>
+      <div class="ex-card" onclick="toggleEx(this)"><div class="ex-main"><div class="ex-num">2</div><div class="ex-info"><div class="ex-name">Dumbbell Bench Press</div><div class="ex-tags"><span class="tag">3 × 10</span><span class="tag rest">راحة 90 ث</span></div></div><div class="ex-arrow">▼</div></div><div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=VmB1G1K7v94" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note">تكرار للصدر — الوزن ثابت أو أخف قليلاً من يوم الاثنين.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button><button class="set-btn" onclick="ts(event,this)">3</button></div></div></div></div>
+      <div class="ex-card" onclick="toggleEx(this)"><div class="ex-main"><div class="ex-num">3</div><div class="ex-info"><div class="ex-name">Lat Pulldown</div><div class="ex-tags"><span class="tag">3 × 10</span><span class="tag rest">راحة 90 ث</span></div></div><div class="ex-arrow">▼</div></div><div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=CAwf7n6Luuc" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note">تكرار للظهر — ركز على تطبيق ما تعلمته يوم الثلاثاء. الشد من الظهر.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button><button class="set-btn" onclick="ts(event,this)">3</button></div></div></div></div>
+      <div class="ex-card" onclick="toggleEx(this)"><div class="ex-main"><div class="ex-num">4</div><div class="ex-info"><div class="ex-name">Farmer's Carry</div><div class="ex-tags"><span class="tag">3 × 30 متر</span><span class="tag rest">راحة 90 ث</span></div></div><div class="ex-arrow">▼</div></div><div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=Fkzk_RqlYig" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note note-purple">الأهم وظيفياً — يحاكي رفع الأوردرات بشكل علمي. الكتفان للأسفل والخلف — الكور مشدود طوال المشي.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button><button class="set-btn" onclick="ts(event,this)">3</button></div></div></div></div>
+      <div class="ex-card" onclick="toggleEx(this)"><div class="ex-main"><div class="ex-num">5</div><div class="ex-info"><div class="ex-name">Plank to Downward Dog</div><div class="ex-tags"><span class="tag">3 × 8</span><span class="tag rest">راحة 60 ث</span></div></div><div class="ex-arrow">▼</div></div><div class="ex-detail"><a class="yt-link" href="https://www.youtube.com/watch?v=tRBVfBKyYoI" target="_blank">▶ شاهد على يوتيوب</a><div class="ex-note">يختم الجلسة بكور + مرونة — مهم لاسترخاء الظهر بعد الحمل.</div><div class="sets-track"><div class="sets-label">تتبع السيتات</div><div class="sets-row"><button class="set-btn" onclick="ts(event,this)">1</button><button class="set-btn" onclick="ts(event,this)">2</button><button class="set-btn" onclick="ts(event,this)">3</button></div></div></div></div>
+
+      <div class="sec-title">🧘 Cool-Down — الإطالة</div>
+      <div class="block-card cooldown-style" onclick="toggleBlock(this)">
+        <div class="block-header"><div class="block-left"><span class="block-emoji">🧘</span><div><div class="block-title">إطالة بعد التدريب</div><div class="block-sub">5 دقائق</div></div></div><div class="block-arrow">▼</div></div>
+        <div class="block-body">
+          <div class="step"><div class="step-num">1</div><div class="step-text"><strong>Child's Pose</strong><br>يديك ممدودتان أمامك — الظهر يرتاح بالكامل<div class="step-dur">⏱ 30 ثانية</div></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-text"><strong>Figure 4 Stretch</strong><br>للمؤخرة والظهر السفلي<div class="step-dur">⏱ 30 ثانية لكل جهة</div></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Chest Stretch على الحائط</strong><br>يفتح الصدر ويريح الكتفين<div class="step-dur">⏱ 20 ثانية لكل جهة</div></div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-text"><strong>تنفس عميق</strong><br>شهيق 4 ثوانٍ — زفير 6 ثوانٍ — 5 مرات<div class="step-dur">⏱ 1 دقيقة</div></div></div>
+        </div>
+      </div>
+    </div><!-- /thu -->
+
+    <!-- ══ FRIDAY ══ -->
+    <div class="day-view" id="day-fri">
+      <div class="day-hcard"><div class="day-icon-box walk-color">🚶</div><div><div class="day-title-en">ZONE 2 WALK</div><div class="day-title-ar">مشي خفيف — الجمعة</div></div></div>
+      <div class="rest-card">
+        <div class="rest-emoji-big">🚶</div>
+        <div class="rest-title-big">ZONE 2 CARDIO</div>
+        <div class="rest-desc">السلاح الأساسي لحرق دهون البطن — بدون رفع الكورتيزول الذي يوقف الحرق.</div>
+        <div class="walk-grid">
+          <div class="wstat"><div class="wstat-val">30–40</div><div class="wstat-lbl">دقيقة</div></div>
+          <div class="wstat"><div class="wstat-val">هادئة</div><div class="wstat-lbl">وتيرة المشي</div></div>
+          <div class="wstat"><div class="wstat-val" style="font-size:15px;">تقدر تتكلم</div><div class="wstat-lbl">اختبار الشدة</div></div>
+          <div class="wstat"><div class="wstat-val" style="color:var(--red);font-size:15px;">لا جري</div><div class="wstat-lbl">مشي فقط</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SATURDAY ══ -->
+    <div class="day-view" id="day-sat">
+      <div class="rest-card"><div class="rest-emoji-big">😴</div><div class="rest-title-big">REST DAY</div><div class="rest-desc">راحة كاملة — السبت.<br><br>الجسم يبني العضل وقت الراحة، ليس وقت التدريب. هذا اليوم جزء من البرنامج وليس غياباً عنه.</div></div>
+    </div>
+
+    <!-- ══ SUNDAY ══ -->
+    <div class="day-view" id="day-sun">
+      <div class="rest-card"><div class="rest-emoji-big">💤</div><div class="rest-title-big">REST DAY</div><div class="rest-desc">راحة كاملة — الأحد عطلة.<br><br>أسبوع كامل من العمل والتدريب يستحق يوماً حقيقياً للراحة.</div></div>
+    </div>
+
+  </div><!-- /day-content -->
+
+  <div class="day-nav-btns" id="day-nav-btns">
+    <button class="dnav-btn" onclick="prevDay()">→ السابق</button>
+    <button class="dnav-btn primary" onclick="nextDay()">التالي ←</button>
+  </div>
+</div><!-- /screen-workout -->
+
+<!-- ═══════════ LIFESTYLE SCREEN ═══════════ -->
+<div class="screen" id="screen-lifestyle">
+  <div style="padding:16px 14px 6px;">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:var(--accent);">LIFESTYLE GUIDE</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:2px;">النظام الكامل خارج الجيم</div>
+  </div>
+  <div class="ls-section">
+
+    <div class="ls-card" onclick="this.classList.toggle('open')">
+      <div class="ls-header"><div class="ls-left"><div class="ls-icon" style="background:var(--purple-dim);">😴</div><div><div class="ls-title">النوم</div><div class="ls-sub">العضل يُبنى وقت النوم — مش وقت التدريب</div></div></div><div class="ls-arrow">▼</div></div>
+      <div class="ls-body">
+        <div class="ls-item"><div class="ls-dot" style="background:var(--purple);"></div><div class="ls-item-text"><strong>7–8 ساعات كحد أدنى</strong> — أقل من 7 ساعات يرفع الكورتيزول ويوقف حرق الدهون ويقلل بناء العضل</div></div>
+        <div class="ls-item"><div class="ls-dot" style="background:var(--purple);"></div><div class="ls-item-text"><strong>نم وصحّى بنفس الوقت</strong> يومياً — الجسم يحب الروتين. الاضطراب في النوم يؤثر على الهرمونات مباشرة</div></div>
+        <div class="ls-item"><div class="ls-dot" style="background:var(--purple);"></div><div class="ls-item-text"><strong>أغلق الشاشات قبل النوم بـ 30 دقيقة</strong> — الضوء الأزرق يؤخر النوم العميق الذي يحدث فيه بناء العضل</div></div>
+        <div class="ls-item"><div class="ls-dot" style="background:var(--purple);"></div><div class="ls-item-text">أيام الشغل الشاق في المستودع = <strong>نوم أطول</strong> — الجسم يحتاج ريكفري مضاعف</div></div>
+      </div>
+    </div>
+
+    <div class="ls-card" onclick="this.classList.toggle('open')">
+      <div class="ls-header"><div class="ls-left"><div class="ls-icon" style="background:var(--blue-dim);">💧</div><div><div class="ls-title">الماء</div><div class="ls-sub">أكثر الأشياء إهمالاً — وأكثرها تأثيراً</div></div></div><div class="ls-arrow">▼</div></div>
+      <div class="ls-body">
+        <div class="ls-item"><div class="ls-dot" style="background:var(--blue);"></div><div class="ls-item-text"><strong>3 لتر يومياً كحد أدنى</strong> — شغله في المستودع يزيد التعرق، فالاحتياج يرتفع</div></div>
+        <div class="ls-item"><div class="ls-dot" style="background:var(--blue);"></div><div class="ls-item-text"><strong>كوب ماء فور الصحيان</strong> — يشغّل الجسم ويساعد على التمثيل الغذائي من أول الصبح</div></div>
+        <div class="ls-item"><div class="ls-dot" style="background:var(--blue);"></div><div class="ls-item-text"><strong>قبل التمرين بساعة</strong> — اشرب 500 مل. خلال التمرين اشرب كلما شعرت بالعطش</div></div>
+        <div class="ls-item"><div class="ls-dot" style="background:var(--blue);"></div><div class="ls-item-text">لون البول هو المقياس الصادق — <strong>أصفر فاتح = ممتاز</strong>. أصفر غامق = اشرب الآن</div></div>
+      </div>
+    </div>
+
+    <div class="ls-card" onclick="this.classList.toggle('open')">
+      <div class="ls-header"><div class="ls-left"><div class="ls-icon" style="background:var(--green-dim);">🥗</div><div><div class="ls-title">التغذية</div><div class="ls-sub">بدون وقود صح — التدريب لا يعطي نتيجة</div></div></div><div class="ls-arrow">▼</div></div>
+      <div class="ls-body">
+        <div class="ls-item"><div class="ls-dot" style="background:var(--green);"></div><div class="ls-item-text"><strong>البروتين — الأولوية الأولى</strong><br>دجاج، بيض، لحم، سمك، لبن — في كل وجبة. الهدف: 130–150 جرام يومياً</div></div>
+        <div class="ls-item"><div class="ls-dot" style="background:var(--green);"></div><div class="ls-item-text"><strong>وجبة قبل التمرين</strong> (قبل ساعة–ساعتين)<br>كربوهيدرات + بروتين — رز + دجاج، أو شوفان + بيض. تعطيه طاقة للتدريب</div></div>
+        <div class="ls-item"><div class="ls-dot" style="background:var(--green);"></div><div class="ls-item-text"><strong>وجبة بعد التمرين</strong> (خلال ساعة)<br>بروتين + كربوهيدرات — النافذة الذهبية لبناء العضل. لا تتأخر عنها</div></div>
+        <div class="ls-item"><div class="ls-dot" style="background:var(--green);"></div><div class="ls-item-text"><strong>قلل السكر والمقليات</strong> — مش ممنوعة، لكنها تبطئ حرق الدهون. مرة في الأسبوع مقبولة</div></div>
+        <div class="ls-item"><div class="ls-dot" style="background:var(--green);"></div><div class="ls-item-text"><strong>3 وجبات منظمة يومياً</strong> على الأقل — الجوع الطويل يكسر العضل ويبطئ الأيض</div></div>
+      </div>
+    </div>
+
+    <div class="ls-card" onclick="this.classList.toggle('open')">
+      <div class="ls-header"><div class="ls-left"><div class="ls-icon" style="background:var(--orange-dim);">🏭</div><div><div class="ls-title">الشغل في المستودع</div><div class="ls-sub">كيف تحوّل شغله لأداة تحمي جسمه</div></div></div><div class="ls-arrow">▼</div></div>
+      <div class="ls-body">
+        <div class="ls-item"><div class="ls-dot" style="background:var(--orange);"></div><div class="ls-item-text"><strong>الرفع الصحيح من الأرض</strong> — ركبتيك تنثني، الظهر مستقيم، الكور مشدود. بالضبط مثل الـ RDL في الجيم</div></div>
+        <div class="ls-item"><div class="ls-dot" style="background:var(--orange);"></div><div class="ls-item-text"><strong>لا تحمل ثقيلاً وانت متعب</strong> — الإصابات تصير وقت التعب. إذا تعب الجسم → خفف الحمل</div></div>
+        <div class="ls-item"><div class="ls-dot" style="background:var(--orange);"></div><div class="ls-item-text"><strong>أيام الشغل الشاق = خفف التدريب المسائي</strong> — الجسم ما يفرق بين حمل المستودع وحمل الجيم. كلها ضغط</div></div>
+        <div class="ls-item"><div class="ls-dot" style="background:var(--orange);"></div><div class="ls-item-text"><strong>استرح في الاستراحات فعلاً</strong> — اجلس، ارخِ كتفيك، تنفس. لا تقضيها واقفاً</div></div>
+      </div>
+    </div>
+
+    <div class="ls-card" onclick="this.classList.toggle('open')">
+      <div class="ls-header"><div class="ls-left"><div class="ls-icon" style="background:var(--accent-dim);">⚡</div><div><div class="ls-title">الريكفري والتعب</div><div class="ls-sub">متى تتدرب ومتى تستريح</div></div></div><div class="ls-arrow">▼</div></div>
+      <div class="ls-body">
+        <div class="ls-item"><div class="ls-dot" style="background:var(--accent);"></div><div class="ls-item-text"><strong>ألم العضل بعد التمرين = طبيعي</strong><br>يستمر يوم أو يومين. هذا مش إصابة — هذا الجسم يتكيف ويتطور</div></div>
+        <div class="ls-item"><div class="ls-dot" style="background:var(--accent);"></div><div class="ls-item-text"><strong>ألم المفاصل = توقف فوراً</strong><br>أي ألم في الكتف أو الركبة أو الظهر وقت التمرين → نوقف ونعدّل. ليس "نتحمل"</div></div>
+        <div class="ls-item"><div class="ls-dot" style="background:var(--accent);"></div><div class="ls-item-text"><strong>إذا تعبت جداً = أخف التمرين</strong><br>خفف الوزن 30% أو قلل السيتات. أفضل من الغياب الكامل</div></div>
+        <div class="ls-item"><div class="ls-dot" style="background:var(--accent);"></div><div class="ls-item-text"><strong>لا تقارن نفسك بأحد في الجيم</strong><br>مالك في أسبوعه الأول — التقنية الصحيحة الآن تساوي أشهراً من التقدم لاحقاً</div></div>
+      </div>
+    </div>
+
+  </div>
+</div><!-- /screen-lifestyle -->
+
+<!-- BOTTOM TABS -->
+<div class="bottom-tabs">
+  <button class="tab-btn active" id="tab-workout" onclick="switchScreen('workout')">
+    <span class="ti">💪</span><span>التدريب</span>
+  </button>
+  <button class="tab-btn" id="tab-lifestyle" onclick="switchScreen('lifestyle')">
+    <span class="ti">🌿</span><span>لايف ستايل</span>
+  </button>
+</div>
+
+<script>
+const days=['mon','tue','wed','thu','fri','sat','sun'];
+let curDay=0;
+
+function switchScreen(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(t=>t.classList.remove('active'));
+  document.getElementById('screen-'+n).classList.add('active');
+  document.getElementById('tab-'+n).classList.add('active');
+  const nb=document.getElementById('day-nav-btns');
+  if(nb) nb.style.display=n==='workout'?'flex':'none';
+}
+
+function switchDay(id,pill){
+  curDay=days.indexOf(id);
+  document.querySelectorAll('.day-view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.day-pill').forEach(p=>p.classList.remove('active'));
+  document.getElementById('day-'+id).classList.add('active');
+  if(pill){pill.classList.add('active');pill.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});}
+  updateProg();
+}
+
+function nextDay(){const n=(curDay+1)%days.length;switchDay(days[n],document.querySelectorAll('.day-pill')[n]);}
+function prevDay(){const p=(curDay-1+days.length)%days.length;switchDay(days[p],document.querySelectorAll('.day-pill')[p]);}
+function switchWeek(w,btn){document.querySelectorAll('.week-btn').forEach((b,i)=>b.classList.toggle('active',i+1===w));}
+
+function toggleEx(card){
+  const was=card.classList.contains('open');
+  document.querySelectorAll('.ex-card.open').forEach(c=>c.classList.remove('open'));
+  if(!was)card.classList.add('open');
+}
+function toggleBlock(card){card.classList.toggle('open');}
+function ts(e,btn){e.stopPropagation();btn.classList.toggle('done');updateProg();}
+
+function updateProg(){
+  const id=days[curDay];
+  const v=document.getElementById('day-'+id);
+  if(!v)return;
+  const all=v.querySelectorAll('.set-btn'),done=v.querySelectorAll('.set-btn.done');
+  const pct=all.length?Math.round(done.length/all.length*100):0;
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-pct').textContent=pct+'%';
+}
+updateProg();
+</script>
+</body>
+</html>
